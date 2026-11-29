@@ -5,7 +5,7 @@ Taking up a first NLP program, a search engine, and giving it the evaluation it 
 **Léo Mégret**  
 MSc Computational Linguistics, Université Paris Cité
 
-> **Repository status** — step 2 of 3.
+> **Repository status** — step 3 of 3.
 
 ---
 
@@ -32,8 +32,9 @@ what is lost.
 |---|---|---|---:|---|
 | **1** | Lexical search: inverted index, TF-IDF, BM25 | `src/corpus.py`, `src/recherche.py` | 24 | [`index-inverse-et-bm25`](notes/index-inverse-et-bm25.md) |
 | **2** | Latent semantic analysis, the first search by meaning | `src/semantique.py` | 19 | [`analyse-semantique-latente`](notes/analyse-semantique-latente.md) |
+| **3** | The complete RAG pipeline | `src/rag.py` | 20 | [`pipeline-rag`](notes/pipeline-rag.md) |
 
-**43** tests in total.
+**63** tests in total.
 
 ---
 
@@ -45,15 +46,19 @@ Overall both engines score about 78 % and look equivalent. Split the queries by 
 **2. Latent semantic analysis, the first search by meaning**  
 On lexically disjoint queries both engines score 0.333, and SVD rescues none of them. On 21 documents, co-occurrence is too thin for meaning to emerge — a negative result I keep, pinned by a test.
 
+**3. The complete RAG pipeline**  
+Chunking multiplies context precision by 5 at constant recall. Re-ranking BM25 results with BM25 changes nothing: a re-ranker only helps if it is of a different nature from the retriever.
+
 ---
 
 ## Running it
 
 ```bash
-python -m src.semantique
+python -m src.rag
 
 python -m tests.test_recherche
 python -m tests.test_semantique
+python -m tests.test_rag
 ```
 
 ---

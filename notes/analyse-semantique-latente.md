@@ -2,7 +2,7 @@
 
 > Étape 2 sur 3 du dépôt.
 
-> **Où j'en suis.** La étape 1 a mesuré l'échec. **0,333** de hit@5 sur les
+> **Où j'en suis.** L'étape 1 a mesuré l'échec. **0,333** de hit@5 sur les
 > requêtes qui ne partagent aucun mot avec le document attendu. Cette étape
 > applique une SVD à la matrice termes-documents, et découvre à la fois ce que
 > ça règle et ce que ça ne peut pas régler.
@@ -84,14 +84,30 @@ distinctions bien réelles.
 
 ---
 
-## Résultat n°2, LSA règle une partie du problème
+## Résultat n°2, LSA ne règle rien — et c'est le résultat
 
 | moteur | hit@5 | MRR | lexicale | partielle | **sémantique** |
 |---|---:|---:|---:|---:|---:|
 | TF-IDF | 0,778 | 0,750 | 1,000 | 1,000 | 0,333 |
-| BM25 | 0,778 | 0,778 | 1,000 | 1,000 | 0,333 |
-| **LSA (k=20)** | **0,833** | 0,764 | 1,000 | 1,000 | **0,500** |
-| hybride BM25+LSA | 0,833 | 0,764 | 1,000 | 1,000 | 0,500 |
+| BM25 | 0,778 | 0,778 | 1,000 | 1,000 | **0,333** |
+| LSA (k=20) | 0,778 | 0,750 | 1,000 | 1,000 | **0,333** |
+
+J'attendais l'inverse. La SVD devait rattraper les requêtes dont aucun mot
+n'apparaît dans le document pertinent : elle n'en rattrape aucune, à aucun rang
+testé. Et sur l'ensemble, elle rejoint BM25 sans jamais le dépasser.
+
+La raison tient à la taille du corpus. **LSA n'invente pas de sens, elle
+factorise des co-occurrences.** Sur 21 documents, « nom verbe adjectif » et
+« étiquetage morphosyntaxique » ne se croisent jamais assez pour que la
+décomposition les rapproche. Il faudrait une sémantique apprise ailleurs, sur
+des milliards de mots.
+
+Ce que LSA apporte quand même : avec 20 directions au lieu du vocabulaire
+entier, elle retrouve exactement le hit@5 de BM25. C'est une compression
+gratuite — mais une compression, pas une compréhension.
+
+Je garde ce résultat plutôt que d'ajuster le corpus jusqu'à ce que la SVD
+gagne. Il est figé par `test_lsa_ne_sauve_pas_les_requetes_semantiques`.
 
 Un cas concret.
 

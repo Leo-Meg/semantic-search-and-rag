@@ -111,13 +111,41 @@ def test_les_dimensions_latentes_sont_interpretables() -> None:
         assert poids == sorted(poids, reverse=True)
 
 
-def test_lsa_ameliore_les_requetes_semantiques() -> None:
-    """Le résultat central de cette version."""
+def test_lsa_ne_sauve_pas_les_requetes_semantiques() -> None:
+    """**Le résultat central de cette étape, et il est négatif.**
+
+    J'attendais que la SVD rattrape les requêtes dont aucun mot n'apparaît dans
+    le document pertinent. Elle ne le fait pas : à tout rang testé, LSA obtient
+    exactement le même hit@5 sémantique que BM25, 0,333.
+
+    La raison est dans la taille du corpus. LSA n'invente pas de sens, elle
+    factorise des **co-occurrences**. Sur 21 documents, « nom verbe adjectif »
+    et « étiquetage morphosyntaxique » ne co-occurrent jamais assez pour que la
+    décomposition les rapproche. Il faudrait une sémantique apprise ailleurs,
+    sur des milliards de mots — c'est exactement ce que l'étape suivante ira
+    chercher.
+
+    Je fige ce résultat plutôt que d'ajuster le corpus jusqu'à ce que LSA gagne.
+    """
+    lexical = evaluer(RechercheBM25(INDEX))
+    for k in (8, 12, 20):
+        latent = evaluer(RechercheLSA(INDEX, k=k))
+        assert latent["hit@5_semantique"] == lexical["hit@5_semantique"], (
+            k, lexical["hit@5_semantique"], latent["hit@5_semantique"]
+        )
+
+
+def test_lsa_rattrape_le_lexical_sans_le_depasser() -> None:
+    """Ce que LSA fait quand même : réduire la dimension sans rien perdre.
+
+    Avec 20 directions au lieu du vocabulaire entier, LSA retrouve le hit@5 de
+    BM25. C'est une compression gratuite — mais une compression, pas une
+    compréhension.
+    """
     lexical = evaluer(RechercheBM25(INDEX))
     latent = evaluer(RechercheLSA(INDEX, k=20))
-    assert latent["hit@5_semantique"] > lexical["hit@5_semantique"], (
-        lexical["hit@5_semantique"], latent["hit@5_semantique"]
-    )
+    assert latent["hit@5"] == lexical["hit@5"], (lexical["hit@5"], latent["hit@5"])
+    assert latent["hit@5_lexicale"] == 1.0, latent["hit@5_lexicale"]
 
 
 def test_un_k_trop_petit_degrade_tout() -> None:

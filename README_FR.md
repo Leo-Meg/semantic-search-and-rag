@@ -5,7 +5,7 @@ Reprendre un premier programme de TAL, un moteur de recherche, et lui donner l'�
 **Léo Mégret**  
 Master Linguistique Informatique, Université Paris Cité
 
-> **État du dépôt** — étape 2 sur 3.
+> **État du dépôt** — étape 3 sur 3.
 
 ---
 
@@ -32,8 +32,9 @@ gagne et ce que l'on perd.
 |---|---|---|---:|---|
 | **1** | Recherche lexicale : index inversé, TF-IDF, BM25 | `src/corpus.py`, `src/recherche.py` | 24 | [`index-inverse-et-bm25`](notes/index-inverse-et-bm25.md) |
 | **2** | Analyse sémantique latente, la première recherche par le sens | `src/semantique.py` | 19 | [`analyse-semantique-latente`](notes/analyse-semantique-latente.md) |
+| **3** | Le pipeline RAG complet | `src/rag.py` | 20 | [`pipeline-rag`](notes/pipeline-rag.md) |
 
-**43** tests au total.
+**63** tests au total.
 
 ---
 
@@ -45,15 +46,19 @@ Globalement les deux moteurs font environ 78 % et semblent équivalents. En sép
 **2. Analyse sémantique latente, la première recherche par le sens**  
 Sur des requêtes lexicalement disjointes, les deux moteurs obtiennent 0,333 : la SVD n'en rattrape aucune. Sur 21 documents, la co-occurrence est trop maigre pour que le sens émerge — un résultat négatif que je garde, figé par un test.
 
+**3. Le pipeline RAG complet**  
+Le découpage multiplie la précision du contexte par 5 à rappel constant. Reclasser du BM25 avec du BM25 ne change rien : un reclasseur n'aide que s'il est d'une nature différente du récupérateur.
+
 ---
 
 ## Lancer le code
 
 ```bash
-python -m src.semantique
+python -m src.rag
 
 python -m tests.test_recherche
 python -m tests.test_semantique
+python -m tests.test_rag
 ```
 
 ---
